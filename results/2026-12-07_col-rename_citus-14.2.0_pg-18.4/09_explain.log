@@ -1,0 +1,77 @@
+                                                                       QUERY PLAN                                                                        
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate  (cost=686420.95..686429.07 rows=25 width=28) (actual time=6908.783..6918.318 rows=25.00 loops=1)
+   Group Key: col_281, col_282
+   Buffers: shared hit=392 read=666294
+   ->  Gather Merge  (cost=686420.95..686427.94 rows=60 width=76) (actual time=6908.740..6918.226 rows=75.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=392 read=666294
+         ->  Sort  (cost=685420.93..685420.99 rows=25 width=76) (actual time=6883.322..6883.326 rows=25.00 loops=3)
+               Sort Key: col_281, col_282
+               Sort Method: quicksort  Memory: 28kB
+               Buffers: shared hit=392 read=666294
+               Worker 0:  Sort Method: quicksort  Memory: 28kB
+               Worker 1:  Sort Method: quicksort  Memory: 28kB
+               ->  Partial HashAggregate  (cost=685420.10..685420.35 rows=25 width=76) (actual time=6883.250..6883.257 rows=25.00 loops=3)
+                     Group Key: col_281, col_282
+                     Batches: 1  Memory Usage: 32kB
+                     Buffers: shared hit=376 read=666294
+                     Worker 0:  Batches: 1  Memory Usage: 40kB
+                     Worker 1:  Batches: 1  Memory Usage: 40kB
+                     ->  Parallel Seq Scan on row_wide  (cost=0.00..675003.38 rows=833338 width=20) (actual time=0.727..4202.066 rows=666670.00 loops=3)
+                           Buffers: shared hit=376 read=666294
+ Planning:
+   Buffers: shared hit=100 read=6
+ Planning Time: 4.320 ms
+ JIT:
+   Functions: 30
+   Options: Inlining true, Optimization true, Expressions true, Deforming true
+   Timing: Generation 12.929 ms (Deform 11.032 ms), Inlining 341.912 ms, Optimization 1272.219 ms, Emission 1199.158 ms, Total 2826.218 ms
+ Execution Time: 6948.676 ms
+(29 rows)
+
+                                                                     QUERY PLAN                                                                     
+----------------------------------------------------------------------------------------------------------------------------------------------------
+ HashAggregate  (cost=32021.29..32021.66 rows=25 width=28) (actual time=1979.224..1979.232 rows=25.00 loops=1)
+   Group Key: col_281, col_282
+   Batches: 1  Memory Usage: 32kB
+   Buffers: shared hit=7072 read=2
+   ->  Custom Scan (ColumnarScan) on columnar_wide  (cost=0.00..7021.16 rows=2000010 width=20) (actual time=6.394..794.633 rows=2000010.00 loops=1)
+         Columnar Projected Columns: col_001, col_002, col_281, col_282
+         Buffers: shared hit=7072 read=2
+ Planning:
+   Buffers: shared hit=982 read=4
+ Planning Time: 6.109 ms
+ Execution Time: 1979.305 ms
+(11 rows)
+
+                                                           QUERY PLAN                                                            
+---------------------------------------------------------------------------------------------------------------------------------
+ Seq Scan on row_wide  (cost=0.00..691670.12 rows=192274 width=32) (actual time=53.113..5963.901 rows=200613.00 loops=1)
+   Filter: (col_001 > '900'::double precision)
+   Rows Removed by Filter: 1799397
+   Buffers: shared hit=658 read=666012
+ Planning:
+   Buffers: shared hit=13 read=1
+ Planning Time: 0.500 ms
+ JIT:
+   Functions: 4
+   Options: Inlining true, Optimization true, Expressions true, Deforming true
+   Timing: Generation 0.590 ms (Deform 0.245 ms), Inlining 2.626 ms, Optimization 28.049 ms, Emission 21.860 ms, Total 53.125 ms
+ Execution Time: 5986.473 ms
+(12 rows)
+
+                                                                 QUERY PLAN                                                                 
+--------------------------------------------------------------------------------------------------------------------------------------------
+ Custom Scan (ColumnarScan) on columnar_wide  (cost=0.00..7021.16 rows=196296 width=32) (actual time=6.450..523.226 rows=199632.00 loops=1)
+   Filter: (col_001 > '900'::double precision)
+   Rows Removed by Filter: 1800378
+   Columnar Projected Columns: id, col_001, col_002, col_003
+   Buffers: shared hit=8921
+ Planning:
+   Buffers: shared hit=43
+ Planning Time: 0.273 ms
+ Execution Time: 535.719 ms
+(9 rows)
+

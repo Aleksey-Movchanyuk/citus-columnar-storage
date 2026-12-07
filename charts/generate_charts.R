@@ -120,7 +120,7 @@ ggsave("out/06_partition_overhead.png", p6, width = 7.5, height = 5, dpi = 200)
 heart_df <- data.frame(
   config = factor(c("heap\n(row storage)", "Citus columnar"),
                    levels = c("heap\n(row storage)", "Citus columnar")),
-  seconds = c(6.81, 1.28),
+  seconds = c(7.34, 1.62),
   size_mb = c(5210, 4126),
   highlight = c("baseline", "columnar")
 )
@@ -135,7 +135,7 @@ p11 <- ggplot(heart_df, aes(x = config, y = seconds, fill = highlight)) +
     title = "On a wide table, columnar's column pruning wins big",
     subtitle = "Same 2M-row, 300-column table, same query reading 4 of 300 columns, heap vs columnar",
     y = "Query time (seconds)",
-    caption = "Citus 14.2 / PostgreSQL 18.4, 2GB container. 280 continuous feature columns, 20 low-cardinality categoricals."
+    caption = "Citus 14.2 / PostgreSQL 18.4, 2GB container. col_001..col_280 numeric, col_281..col_298 low-cardinality text, plus id and created_at."
   ) +
   base_theme +
   theme(axis.title.y = element_text())
@@ -150,7 +150,7 @@ ggsave("out/11_wide_table_comparison.png", p11, width = 9, height = 5.5, dpi = 2
 narrow_select_df <- data.frame(
   config = factor(c("heap\n(row storage)", "Citus columnar"),
                    levels = c("heap\n(row storage)", "Citus columnar")),
-  seconds = c(7.76, 0.84),
+  seconds = c(6.41, 0.78),
   highlight = c("baseline", "columnar")
 )
 
@@ -161,9 +161,9 @@ p12 <- ggplot(narrow_select_df, aes(x = config, y = seconds, fill = highlight)) 
   scale_y_continuous(expand = expansion(mult = c(0, 0.18))) +
   labs(
     title = "Select 4 columns out of 300, and the gap gets wider",
-    subtitle = "SELECT id, feature_001, feature_002, feature_003 ... WHERE feature_001 > 900",
+    subtitle = "SELECT id, col_001, col_002, col_003 ... WHERE col_001 > 900",
     y = "Query time (seconds)",
-    caption = "Citus 14.2 / PostgreSQL 18.4, 2GB container. Filter is on a feature column; about 200,000 rows match."
+    caption = "Citus 14.2 / PostgreSQL 18.4, 2GB container. Filter is on col_001; about 200,000 rows match."
   ) +
   base_theme +
   theme(axis.title.y = element_text())
@@ -175,7 +175,7 @@ ggsave("out/12_column_pruning_at_width.png", p12, width = 9, height = 5.5, dpi =
 concurrency_df <- data.frame(
   config = factor(c("heap\n(row storage)", "Citus columnar"),
                    levels = c("heap\n(row storage)", "Citus columnar")),
-  seconds = c(46.3, 3.96),
+  seconds = c(39.8, 5.61),
   highlight = c("baseline", "columnar")
 )
 

@@ -48,18 +48,18 @@ The data in `generate_charts.R` is copied from the results in the `sql/` file he
 
 ## Results
 
-Run: Citus 14.2.0 on PostgreSQL 18.4 (`citusdata/citus:14.2.0`), 2026-12-03. Raw logs are in `results/2026-12-03_citus-14.2.0_pg-18.4/`.
+Run: Citus 14.2.0 on PostgreSQL 18.4 (`citusdata/citus:14.2.0`). Raw logs are in `results/`: the wide-table benchmark is from 2026-12-07 (`results/2026-12-07_col-rename_citus-14.2.0_pg-18.4/`), everything else from 2026-12-03.
 
 - **Wide table (300 columns, 2M rows):** columnar wins.
-  - Unfiltered aggregate: 1.28s for columnar vs 6.81s for heap.
-  - Query reading only a few columns: 0.84s vs 7.76s.
+  - Unfiltered aggregate: 1.62s for columnar vs 7.34s for heap.
+  - Query reading only a few columns: 0.78s vs 6.41s.
   - The reason is column pruning (`Columnar Projected Columns` in `EXPLAIN`), not compression.
 - **Compression depends on the data shape:**
   - about 6x on a narrow, low-cardinality table;
   - about 1.26x on the 300-column table;
   - 5.2x on a versioned table.
 - **Narrow 6-column table:** columnar was about 3x slower than heap for an aggregate (2.1s vs 0.7s). There's little to skip, and heap uses parallel workers while columnar can't.
-- **15 concurrent clients:** heap took 46.3s and columnar 3.96s. All clients finished.
+- **15 concurrent clients:** heap took 39.8s and columnar 5.61s. All clients finished.
 - **`UPDATE` and `DELETE`** fail on a columnar table (`UPDATE and CTID scans not supported for ColumnarScan`).
 - **One full-table `UPDATE` on a 10M-row heap table:**
   - the table doubled in size (1,189 MB to 2,378 MB);
