@@ -2,40 +2,41 @@
 --
 -- The article's central benchmark: a genuinely wide "big flat table", the
 -- shape that shows up in One Big Table (OBT) analytics modeling and ML
--- training tables. 300 columns (280 continuous double-precision features,
--- 20 low-cardinality categoricals), 2 million rows, loaded in chronological
+-- training tables. 300 columns (id, created_at, col_001..col_280 continuous
+-- double precision, col_281..col_298 low-cardinality text), 2 million rows, loaded in chronological
 -- day order across 30 days, in two storage configs: heap and columnar.
 -- (An earlier version also had a 30-day range-partitioned heap variant,
 -- row_wide_partitioned; it was dropped from the article on 2026-12-07.
 -- That version is in archive/09_wide_table_with_partitioned.sql.)
 --
--- Observed results (Citus 14.2.0 / PostgreSQL 18.4, citusdata/citus:14.2.0, 2026-12-03, Docker, 2GB container):
+-- Observed results (Citus 14.2.0 / PostgreSQL 18.4, citusdata/citus:14.2.0, 2026-12-07, Docker, 2GB container,
+-- this exact script; raw logs in results/2026-12-07_col-rename_citus-14.2.0_pg-18.4/):
 --   size: row_wide 5210MB / columnar_wide 4126MB
 --     (~1.26x compression -- modest, because 280 of 300 columns are
---     high-entropy continuous features with no repeats to dictionary-encode)
---   load (all three tables at the time): ~11 minutes
+--     high-entropy continuous values with no repeats to dictionary-encode)
+--   load (both tables): ~5 minutes
 --
---   unfiltered aggregate, GROUP BY 2 categoricals, touching 4 of 300 cols:
---     row_wide:              6.81s
---     columnar_wide:         1.28s
---   EXPLAIN (ANALYZE, BUFFERS): row_wide shared hit=392 read=666294;
---     columnar_wide "Columnar Projected Columns: feature_001, feature_002,
---     cat_01, cat_02", shared hit=7065 read=2, 1.19s
+--   unfiltered aggregate, GROUP BY 2 text columns, touching 4 of 300 cols:
+--     row_wide:              7.34s
+--     columnar_wide:         1.62s
+--   EXPLAIN (ANALYZE, BUFFERS): row_wide shared hit=392 read=666294, 6.95s;
+--     columnar_wide "Columnar Projected Columns: col_001, col_002,
+--     col_281, col_282", shared hit=7072 read=2, 1.98s
 --
---   narrow SELECT (4 of 300 cols, id + 3 features) + filter on a feature column
+--   narrow SELECT (4 of 300 cols, id + 3 numeric) + filter on col_001
 --   (psql timing, includes returning ~200k rows to the client):
---     SELECT id, feature_001, feature_002, feature_003
---     FROM ... WHERE feature_001 > 900;
---     row_wide:               7.76s
---     columnar_wide:          0.84s (EXPLAIN ANALYZE without output: 0.34s)
+--     SELECT id, col_001, col_002, col_003
+--     FROM ... WHERE col_001 > 900;
+--     row_wide:               6.41s
+--     columnar_wide:          0.78s (EXPLAIN ANALYZE without output: 0.54s)
 --
 --   15 concurrent clients, same unfiltered aggregate (see 09_concurrent.sh):
---     row_wide:              46.3s, all 15 succeeded, peak memory ~1.0GiB
---     columnar_wide:          3.96s, all 15 succeeded, peak memory ~1.3GiB
+--     row_wide:              39.8s, all 15 succeeded
+--     columnar_wide:          5.61s, all 15 succeeded
 --
---   These numbers come from the 2026-12-03 run, which still loaded the
---   partitioned variant into the same container; the heap and columnar
---   queries themselves are unchanged.
+--   (run 2026-12-03, old column names feature_NNN / cat_NN, partitioned
+--   variant also loaded: aggregate 6.81 / 1.28s, narrow select 7.76 / 0.84s,
+--   15 clients 46.3 / 3.96s)
 --   (previous run, Citus 12.1 / PG 16.6, heap / columnar: aggregate
 --   6.2 / 1.84s, narrow select 9.81 / 0.60s, 15 clients 36.9 / 3.9s)
 -- Build the 300-column definition once, as plain text, and reuse it for all
@@ -48,11 +49,11 @@ DECLARE
   i int;
 BEGIN
   FOR i IN 1..280 LOOP
-    col_defs := col_defs || format('feature_%s double precision, ', lpad(i::text, 3, '0'));
+    col_defs := col_defs || format('col_%s double precision, ', lpad(i::text, 3, '0'));
     select_exprs := select_exprs || '(random()*1000)::double precision, ';
   END LOOP;
   FOR i IN 1..18 LOOP
-    col_defs := col_defs || format('cat_%s text, ', lpad(i::text, 2, '0'));
+    col_defs := col_defs || format('col_%s text, ', lpad((280 + i)::text, 3, '0'));
     select_exprs := select_exprs || E'(ARRAY[\'A\',\'B\',\'C\',\'D\',\'E\'])[1+floor(random()*5)::int], ';
   END LOOP;
   col_defs := left(col_defs, length(col_defs) - 2);
@@ -93,12 +94,12 @@ SELECT 'columnar_wide', pg_size_pretty(pg_total_relation_size('columnar_wide'));
 
 -- Benchmark 1: unfiltered aggregate, touching 4 of 300 columns.
 \timing on
-SELECT cat_01, cat_02, count(*), avg(feature_001), avg(feature_002) FROM row_wide GROUP BY cat_01, cat_02;
-SELECT cat_01, cat_02, count(*), avg(feature_001), avg(feature_002) FROM columnar_wide GROUP BY cat_01, cat_02;
+SELECT col_281, col_282, count(*), avg(col_001), avg(col_002) FROM row_wide GROUP BY col_281, col_282;
+SELECT col_281, col_282, count(*), avg(col_001), avg(col_002) FROM columnar_wide GROUP BY col_281, col_282;
 
 -- Benchmark 2: narrow SELECT (4 of 300 columns, id + 3 features) + filter on a feature column.
-SELECT id, feature_001, feature_002, feature_003 FROM row_wide WHERE feature_001 > 900;
-SELECT id, feature_001, feature_002, feature_003 FROM columnar_wide WHERE feature_001 > 900;
+SELECT id, col_001, col_002, col_003 FROM row_wide WHERE col_001 > 900;
+SELECT id, col_001, col_002, col_003 FROM columnar_wide WHERE col_001 > 900;
 
 -- To see the EXPLAIN plans behind these numbers (Columnar Projected
 -- Columns, Columnar Chunk Group Filters), prefix either

@@ -22,7 +22,7 @@ echo "=== $N concurrent clients against $TABLE, unfiltered aggregation ==="
 start=$(date +%s.%N)
 for i in $(seq 1 "$N"); do
   docker exec "$CONTAINER" psql -U postgres -c \
-    "SELECT cat_01, cat_02, count(*), avg(feature_001), avg(feature_002) FROM $TABLE GROUP BY cat_01, cat_02;" \
+    "SELECT col_281, col_282, count(*), avg(col_001), avg(col_002) FROM $TABLE GROUP BY col_281, col_282;" \
     > "/tmp/concurrent_${TABLE}_${i}.out" 2>&1 &
 done
 wait
