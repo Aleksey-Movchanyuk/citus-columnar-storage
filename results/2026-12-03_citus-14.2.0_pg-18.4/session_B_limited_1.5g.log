@@ -1,0 +1,149 @@
+### 20:38:23 Session B: --limited 1.5g
+NOTICE:  extension "citus" already exists, skipping
+PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1), Citus 14.2.0 on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+Citus is up: docker exec -it citus_bench psql -U postgres
+### 20:38:27 03_versioned_distinct_on
+CREATE TABLE
+CREATE TABLE
+INSERT 0 10000000
+INSERT 0 10000000
+CREATE INDEX
+      t       | pg_size_pretty 
+--------------+----------------
+ ver_row      | 1189 MB
+ ver_columnar | 230 MB
+(2 rows)
+
+Timing is on.
+  count  
+---------
+ 2000000
+(1 row)
+
+Time: 14894.589 ms (00:14.895)
+  count  
+---------
+ 2000000
+(1 row)
+
+Time: 16452.013 ms (00:16.452)
+  count  
+---------
+ 2000000
+(1 row)
+
+Time: 13154.394 ms (00:13.154)
+  count  
+---------
+ 2000000
+(1 row)
+
+Time: 10366.532 ms (00:10.367)
+### 20:41:06 04_bloat_test
+Timing is on.
+UPDATE 10000000
+Time: 109732.420 ms (01:49.732)
+ size_after_bloat | columnar_unaffected 
+------------------+---------------------
+ 2378 MB          | 230 MB
+(1 row)
+
+Time: 17.541 ms
+  count  
+---------
+ 2000000
+(1 row)
+
+Time: 30928.712 ms (00:30.929)
+  count  
+---------
+ 2000000
+(1 row)
+
+Time: 12701.693 ms (00:12.702)
+### 20:43:40 07_cast_join_key
+CREATE TABLE
+INSERT 0 2000000
+CREATE TABLE
+INSERT 0 2000000
+ANALYZE
+ANALYZE
+                                                 QUERY PLAN                                                  
+-------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=74776.06..74776.07 rows=1 width=40)
+   ->  Gather  (cost=74775.83..74776.04 rows=2 width=40)
+         Workers Planned: 2
+         ->  Partial Aggregate  (cost=73775.83..73775.84 rows=1 width=40)
+               ->  Parallel Hash Join  (cost=34745.00..69609.16 rows=833333 width=6)
+                     Hash Cond: ((trunc(f.ref_key, 0))::bigint = l.id)
+                     ->  Parallel Seq Scan on fact_side f  (cost=0.00..21072.33 rows=833333 width=12)
+                     ->  Parallel Hash  (cost=21072.33..21072.33 rows=833333 width=8)
+                           ->  Parallel Seq Scan on lookup_side l  (cost=0.00..21072.33 rows=833333 width=8)
+(9 rows)
+
+ALTER TABLE
+UPDATE 2000000
+ANALYZE
+                                                 QUERY PLAN                                                  
+-------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=89273.72..89273.73 rows=1 width=40)
+   ->  Gather  (cost=89273.50..89273.71 rows=2 width=40)
+         Workers Planned: 2
+         ->  Partial Aggregate  (cost=88273.50..88273.51 rows=1 width=40)
+               ->  Parallel Hash Join  (cost=34745.00..84106.83 rows=833333 width=6)
+                     Hash Cond: (f.ref_key_bigint = l.id)
+                     ->  Parallel Seq Scan on fact_side f  (cost=0.00..35778.33 rows=833333 width=14)
+                     ->  Parallel Hash  (cost=21072.33..21072.33 rows=833333 width=8)
+                           ->  Parallel Seq Scan on lookup_side l  (cost=0.00..21072.33 rows=833333 width=8)
+(9 rows)
+
+Timing is on.
+  count  |     sum      
+---------+--------------
+ 1999999 | 999648521.45
+(1 row)
+
+Time: 1503.745 ms (00:01.504)
+  count  |     sum      
+---------+--------------
+ 1999999 | 999648521.45
+(1 row)
+
+Time: 2297.864 ms (00:02.298)
+### 20:44:08 08_partitioning
+CREATE TABLE
+INSERT 0 5000000
+CREATE TABLE
+DO
+INSERT 0 5000000
+               t               | pg_size_pretty 
+-------------------------------+----------------
+ single_table                  | 211 MB
+ partitioned_table (250 parts) | 219 MB
+(2 rows)
+
+Timing is on.
+  count  |    sum     
+---------+------------
+ 5000000 | 2499361083
+(1 row)
+
+Time: 3666.479 ms (00:03.666)
+  count  |    sum     
+---------+------------
+ 5000000 | 2499361083
+(1 row)
+
+Time: 218.006 ms
+  count  |    sum     
+---------+------------
+ 5000000 | 2498883211
+(1 row)
+
+Time: 1680.515 ms (00:01.681)
+  count  |    sum     
+---------+------------
+ 5000000 | 2498883211
+(1 row)
+
+Time: 552.059 ms
