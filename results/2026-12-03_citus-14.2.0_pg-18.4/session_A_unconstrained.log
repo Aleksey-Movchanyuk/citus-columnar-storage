@@ -1,0 +1,256 @@
+### 20:37:22 Session A: unconstrained
+NOTICE:  extension "citus" already exists, skipping
+PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1), Citus 14.2.0 on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+Citus is up: docker exec -it citus_bench psql -U postgres
+PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+Citus 14.2.0 on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+### 20:37:27 01_narrow_table
+CREATE TABLE
+CREATE TABLE
+INSERT 0 5000000
+INSERT 0 5000000
+CREATE INDEX
+CREATE INDEX
+     tbl      | table_only | index_only | total  
+--------------+------------+------------+--------
+ txn_row      | 326 MB     | 107 MB     | 433 MB
+ txn_columnar | 54 MB      | 107 MB     | 161 MB
+(2 rows)
+
+Timing is on.
+ currency |  status  | count  |      sum      
+----------+----------+--------+---------------
+ EUR      | pending  | 415943 | 1039894510.17
+ EUR      | reversed | 416167 | 1037984823.96
+ EUR      | settled  | 416292 | 1040419692.59
+ GBP      | pending  | 417226 | 1044784239.14
+ GBP      | reversed | 416721 | 1042851594.31
+ GBP      | settled  | 417381 | 1043384466.09
+ PLN      | pending  | 416592 | 1042029463.03
+ PLN      | reversed | 416770 | 1040923457.15
+ PLN      | settled  | 415920 | 1039843156.89
+ USD      | pending  | 417294 | 1042632230.45
+ USD      | reversed | 416678 | 1040917573.43
+ USD      | settled  | 417016 | 1041550714.57
+(12 rows)
+
+Time: 752.357 ms
+ currency |  status  | count  |      sum      
+----------+----------+--------+---------------
+ EUR      | pending  | 415943 | 1039894510.17
+ EUR      | reversed | 416167 | 1037984823.96
+ EUR      | settled  | 416292 | 1040419692.59
+ GBP      | pending  | 417226 | 1044784239.14
+ GBP      | reversed | 416721 | 1042851594.31
+ GBP      | settled  | 417381 | 1043384466.09
+ PLN      | pending  | 416592 | 1042029463.03
+ PLN      | reversed | 416770 | 1040923457.15
+ PLN      | settled  | 415920 | 1039843156.89
+ USD      | pending  | 417294 | 1042632230.45
+ USD      | reversed | 416678 | 1040917573.43
+ USD      | settled  | 417016 | 1041550714.57
+(12 rows)
+
+Time: 696.174 ms
+ currency |  status  | count  |      sum      
+----------+----------+--------+---------------
+ EUR      | pending  | 415943 | 1039894510.17
+ PLN      | settled  | 415920 | 1039843156.89
+ GBP      | reversed | 416721 | 1042851594.31
+ EUR      | reversed | 416167 | 1037984823.96
+ EUR      | settled  | 416292 | 1040419692.59
+ GBP      | pending  | 417226 | 1044784239.14
+ USD      | settled  | 417016 | 1041550714.57
+ USD      | pending  | 417294 | 1042632230.45
+ GBP      | settled  | 417381 | 1043384466.09
+ USD      | reversed | 416678 | 1040917573.43
+ PLN      | pending  | 416592 | 1042029463.03
+ PLN      | reversed | 416770 | 1040923457.15
+(12 rows)
+
+Time: 2091.638 ms (00:02.092)
+ currency |  status  | count  |      sum      
+----------+----------+--------+---------------
+ EUR      | pending  | 415943 | 1039894510.17
+ PLN      | settled  | 415920 | 1039843156.89
+ GBP      | reversed | 416721 | 1042851594.31
+ EUR      | reversed | 416167 | 1037984823.96
+ EUR      | settled  | 416292 | 1040419692.59
+ GBP      | pending  | 417226 | 1044784239.14
+ USD      | settled  | 417016 | 1041550714.57
+ USD      | pending  | 417294 | 1042632230.45
+ GBP      | settled  | 417381 | 1043384466.09
+ USD      | reversed | 416678 | 1040917573.43
+ PLN      | pending  | 416592 | 1042029463.03
+ PLN      | reversed | 416770 | 1040923457.15
+(12 rows)
+
+Time: 2210.359 ms (00:02.210)
+                                                QUERY PLAN                                                 
+-----------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate (actual time=898.131..903.407 rows=12.00 loops=1)
+   Group Key: currency, status
+   Buffers: shared hit=9775 read=31908
+   ->  Gather Merge (actual time=898.102..903.333 rows=36.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=9775 read=31908
+         ->  Sort (actual time=878.289..878.291 rows=12.00 loops=3)
+               Sort Key: currency, status
+               Sort Method: quicksort  Memory: 26kB
+               Buffers: shared hit=9775 read=31908
+               Worker 0:  Sort Method: quicksort  Memory: 26kB
+               Worker 1:  Sort Method: quicksort  Memory: 26kB
+               ->  Partial HashAggregate (actual time=878.197..878.248 rows=12.00 loops=3)
+                     Group Key: currency, status
+                     Batches: 1  Memory Usage: 289kB
+                     Buffers: shared hit=9759 read=31908
+                     Worker 0:  Batches: 1  Memory Usage: 289kB
+                     Worker 1:  Batches: 1  Memory Usage: 289kB
+                     ->  Parallel Seq Scan on txn_row (actual time=0.317..151.404 rows=1666666.67 loops=3)
+                           Buffers: shared hit=9759 read=31908
+ Planning Time: 0.201 ms
+ Execution Time: 905.505 ms
+(23 rows)
+
+Time: 906.435 ms
+                                               QUERY PLAN                                                
+---------------------------------------------------------------------------------------------------------
+ HashAggregate (actual time=2827.925..2827.959 rows=12.00 loops=1)
+   Group Key: currency, status
+   Batches: 1  Memory Usage: 289kB
+   Buffers: shared hit=6603
+   ->  Custom Scan (ColumnarScan) on txn_columnar (actual time=98.794..1132.389 rows=5000000.00 loops=1)
+         Columnar Projected Columns: amount, currency, status
+         Buffers: shared hit=6603
+ Planning:
+   Buffers: shared hit=21
+ Planning Time: 0.209 ms
+ Execution Time: 2828.754 ms
+(11 rows)
+
+Time: 2829.444 ms (00:02.829)
+   id    |     created_at      | account_id | amount  | currency |  status  
+---------+---------------------+------------+---------+----------+----------
+ 2500000 | 2025-09-08 00:00:00 |      29275 | 1756.67 | PLN      | reversed
+(1 row)
+
+Time: 1.032 ms
+   id    |     created_at      | account_id | amount  | currency |  status  
+---------+---------------------+------------+---------+----------+----------
+ 2500000 | 2025-09-08 00:00:00 |      29275 | 1756.67 | PLN      | reversed
+(1 row)
+
+Time: 4.815 ms
+                                       QUERY PLAN                                        
+-----------------------------------------------------------------------------------------
+ Custom Scan (ColumnarScan) on txn_columnar (actual time=3.455..4.756 rows=1.00 loops=1)
+   Filter: (id = 2500000)
+   Rows Removed by Filter: 9999
+   Columnar Projected Columns: id, created_at, account_id, amount, currency, status
+   Columnar Chunk Group Filters: (id = 2500000)
+   Columnar Chunk Groups Removed by Filter: 499
+   Buffers: shared hit=1958
+ Planning:
+   Buffers: shared hit=39
+ Planning Time: 0.241 ms
+ Execution Time: 4.764 ms
+(11 rows)
+
+Time: 5.239 ms
+psql:<stdin>:76: ERROR:  UPDATE and CTID scans not supported for ColumnarScan
+Time: 0.945 ms
+Time: 1.121 ms
+psql:<stdin>:77: ERROR:  UPDATE and CTID scans not supported for ColumnarScan
+### 20:38:19 11_heap_and_columnar_together
+Timing is on.
+psql:<stdin>:20: NOTICE:  table "events" does not exist, skipping
+psql:<stdin>:20: NOTICE:  table "events_2026_10" does not exist, skipping
+psql:<stdin>:20: NOTICE:  table "events_2026_11" does not exist, skipping
+psql:<stdin>:20: NOTICE:  table "events_2026_12" does not exist, skipping
+psql:<stdin>:20: NOTICE:  table "event_types" does not exist, skipping
+psql:<stdin>:20: NOTICE:  table "sales_archive" does not exist, skipping
+DROP TABLE
+Time: 1.307 ms
+CREATE TABLE
+Time: 14.996 ms
+INSERT 0 3
+Time: 1.088 ms
+CREATE TABLE
+Time: 4.600 ms
+INSERT 0 1000000
+Time: 2583.007 ms (00:02.583)
+    relname    |  amname  
+---------------+----------
+ event_types   | heap
+ sales_archive | columnar
+(2 rows)
+
+Time: 1.264 ms
+ type_name | count  | avg_amount 
+-----------+--------+------------
+ login     | 333333 |      49.95
+ logout    | 333333 |      49.95
+ purchase  | 333334 |      49.95
+(3 rows)
+
+Time: 582.518 ms
+UPDATE 1
+Time: 1.445 ms
+Time: 0.383 ms
+psql:<stdin>:57: ERROR:  UPDATE and CTID scans not supported for ColumnarScan
+psql:<stdin>:60: NOTICE:  creating a new table for public.event_types
+psql:<stdin>:60: NOTICE:  moving the data of public.event_types
+psql:<stdin>:60: NOTICE:  dropping the old public.event_types
+psql:<stdin>:60: NOTICE:  renaming the new table to public.event_types
+ alter_table_set_access_method 
+-------------------------------
+ 
+(1 row)
+
+Time: 9.419 ms
+psql:<stdin>:61: NOTICE:  creating a new table for public.event_types
+psql:<stdin>:61: NOTICE:  moving the data of public.event_types
+psql:<stdin>:61: NOTICE:  dropping the old public.event_types
+psql:<stdin>:61: NOTICE:  renaming the new table to public.event_types
+ alter_table_set_access_method 
+-------------------------------
+ 
+(1 row)
+
+Time: 4.262 ms
+CREATE TABLE
+Time: 1.413 ms
+CREATE TABLE
+Time: 3.774 ms
+CREATE TABLE
+Time: 1.728 ms
+CREATE TABLE
+Time: 1.673 ms
+INSERT 0 300000
+Time: 473.065 ms
+UPDATE 0
+Time: 11.322 ms
+psql:<stdin>:85: NOTICE:  converting events_2026_11 with start time 2026-11-01 00:00:00+00 and end time 2026-12-01 00:00:00+00
+psql:<stdin>:85: NOTICE:  creating a new table for public.events_2026_11
+psql:<stdin>:85: NOTICE:  moving the data of public.events_2026_11
+psql:<stdin>:85: NOTICE:  dropping the old public.events_2026_11
+psql:<stdin>:85: NOTICE:  renaming the new table to public.events_2026_11
+CALL
+Time: 170.954 ms
+    relname     |  amname  
+----------------+----------
+ events_2026_10 | columnar
+ events_2026_11 | columnar
+ events_2026_12 | heap
+(3 rows)
+
+Time: 0.764 ms
+    relname     | pg_size_pretty 
+----------------+----------------
+ events_2026_10 | 280 kB
+ events_2026_11 | 264 kB
+ events_2026_12 | 5720 kB
+(3 rows)
+
+Time: 1.036 ms

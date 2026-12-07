@@ -1,0 +1,117 @@
+Timing is on.
+DROP TABLE
+Time: 1.120 ms
+psql:<stdin>:32: NOTICE:  table "events" does not exist, skipping
+psql:<stdin>:32: NOTICE:  table "events_2026_10" does not exist, skipping
+psql:<stdin>:32: NOTICE:  table "events_2026_11" does not exist, skipping
+psql:<stdin>:32: NOTICE:  table "events_2026_12" does not exist, skipping
+psql:<stdin>:32: NOTICE:  table "event_types" does not exist, skipping
+psql:<stdin>:32: NOTICE:  table "sales_archive" does not exist, skipping
+CREATE TABLE
+Time: 80.107 ms
+INSERT 0 3
+Time: 27.248 ms
+CREATE TABLE
+Time: 258.033 ms
+INSERT 0 1000000
+Time: 3249.250 ms (00:03.249)
+    relname    |  amname  
+---------------+----------
+ event_types   | heap
+ sales_archive | columnar
+(2 rows)
+
+Time: 1.471 ms
+ type_name | count  | avg_amount 
+-----------+--------+------------
+ login     | 333333 |      49.95
+ logout    | 333333 |      49.95
+ purchase  | 333334 |      49.95
+(3 rows)
+
+Time: 660.101 ms
+UPDATE 1
+Time: 1.521 ms
+psql:<stdin>:69: ERROR:  UPDATE and CTID scans not supported for ColumnarScan
+Time: 0.906 ms
+psql:<stdin>:72: NOTICE:  creating a new table for public.event_types
+psql:<stdin>:72: NOTICE:  moving the data of public.event_types
+psql:<stdin>:72: NOTICE:  dropping the old public.event_types
+psql:<stdin>:72: NOTICE:  renaming the new table to public.event_types
+ alter_table_set_access_method 
+-------------------------------
+ 
+(1 row)
+
+Time: 15.757 ms
+psql:<stdin>:73: NOTICE:  creating a new table for public.event_types
+psql:<stdin>:73: NOTICE:  moving the data of public.event_types
+psql:<stdin>:73: NOTICE:  dropping the old public.event_types
+psql:<stdin>:73: NOTICE:  renaming the new table to public.event_types
+ alter_table_set_access_method 
+-------------------------------
+ 
+(1 row)
+
+Time: 8.466 ms
+ALTER TABLE
+Time: 1861.171 ms (00:01.861)
+ amname 
+--------
+ heap
+(1 row)
+
+Time: 0.704 ms
+ALTER TABLE
+Time: 3842.527 ms (00:03.843)
+  amname  
+----------
+ columnar
+(1 row)
+
+Time: 0.537 ms
+CREATE TABLE
+Time: 1.656 ms
+CREATE TABLE
+Time: 4.106 ms
+CREATE TABLE
+Time: 2.193 ms
+CREATE TABLE
+Time: 1.879 ms
+INSERT 0 300000
+Time: 532.477 ms
+UPDATE 0
+Time: 11.289 ms
+psql:<stdin>:104: NOTICE:  converting events_2026_11 with start time 2026-11-01 00:00:00+00 and end time 2026-12-01 00:00:00+00
+psql:<stdin>:104: NOTICE:  creating a new table for public.events_2026_11
+psql:<stdin>:104: NOTICE:  moving the data of public.events_2026_11
+psql:<stdin>:104: NOTICE:  dropping the old public.events_2026_11
+psql:<stdin>:104: NOTICE:  renaming the new table to public.events_2026_11
+CALL
+Time: 145.913 ms
+    relname     |  amname  
+----------------+----------
+ events_2026_10 | columnar
+ events_2026_11 | columnar
+ events_2026_12 | heap
+(3 rows)
+
+Time: 0.627 ms
+psql:<stdin>:114: ERROR:  UPDATE and CTID scans not supported for ColumnarScan
+Time: 0.703 ms
+    relname     |  amname  |  size   
+----------------+----------+---------
+ events_2026_10 | columnar | 280 kB
+ events_2026_11 | columnar | 264 kB
+ events_2026_12 | heap     | 5720 kB
+(3 rows)
+
+Time: 0.888 ms
+    relname     | pg_size_pretty 
+----------------+----------------
+ events_2026_10 | 280 kB
+ events_2026_11 | 264 kB
+ events_2026_12 | 5720 kB
+(3 rows)
+
+Time: 0.620 ms

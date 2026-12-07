@@ -1,0 +1,5 @@
+# Article drafts stay private until the article is published (exclusivity)
+article.md
+article_ru.md
+archive/
+.DS_Store
