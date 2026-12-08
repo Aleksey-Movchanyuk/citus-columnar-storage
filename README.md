@@ -7,7 +7,7 @@ Every number comes from a real run against a disposable Citus container. Nothing
 ## What's here
 
 - `sql/`: every benchmark as a standalone, runnable `.sql` file, plus two `.sh` files. Each file's header says what it tests and the numbers it produced.
-- `charts/generate_charts.R`: the ggplot2 script that draws the data charts from the numbers recorded in `sql/`. Diagrams `00`, `01`, `08`, `16` and `17` are Excalidraw scenes, kept as `.excalidraw` files next to their PNGs.
+- `charts/generate_charts.R`: the ggplot2 script that draws the data charts from the numbers recorded in `sql/`. Diagrams `00`, `01`, `08`, `16`, `17` and `19` are Excalidraw scenes, kept as `.excalidraw` files next to their PNGs.
 - `charts/out/`: the rendered charts.
 - `results/`: raw logs from the latest run.
 
