@@ -1,0 +1,4 @@
+row_wide_dist / 15 clients: 8.25 s, 15 of 15 succeeded
+columnar_wide_dist / 15 clients: 2.47 s, 15 of 15 succeeded
+row_wide_dist / 15 clients: 8.00 s, 15 of 15 succeeded
+columnar_wide_dist / 15 clients: 2.50 s, 15 of 15 succeeded

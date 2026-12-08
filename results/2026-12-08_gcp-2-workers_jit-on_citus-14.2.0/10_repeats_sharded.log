@@ -1,0 +1,12 @@
+row_wide_dist agg: Time: 553.717 ms
+row_wide_dist filter: Time: 528.239 ms
+row_wide_dist agg: Time: 556.323 ms
+row_wide_dist filter: Time: 718.591 ms
+row_wide_dist agg: Time: 540.640 ms
+row_wide_dist filter: Time: 488.371 ms
+columnar_wide_dist agg: Time: 191.006 ms
+columnar_wide_dist filter: Time: 590.431 ms
+columnar_wide_dist agg: Time: 193.193 ms
+columnar_wide_dist filter: Time: 693.733 ms
+columnar_wide_dist agg: Time: 186.167 ms
+columnar_wide_dist filter: Time: 568.433 ms

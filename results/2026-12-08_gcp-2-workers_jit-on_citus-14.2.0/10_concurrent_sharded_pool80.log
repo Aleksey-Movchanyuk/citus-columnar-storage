@@ -1,0 +1,7 @@
+ALTER SYSTEM
+t
+100
+row_wide_dist / 15 clients, max_shared_pool_size=80: 8.16 s, 15 of 15 succeeded
+columnar_wide_dist / 15 clients, max_shared_pool_size=80: 2.51 s, 15 of 15 succeeded
+row_wide_dist / 15 clients, max_shared_pool_size=80: 8.16 s, 15 of 15 succeeded
+columnar_wide_dist / 15 clients, max_shared_pool_size=80: 2.66 s, 15 of 15 succeeded
