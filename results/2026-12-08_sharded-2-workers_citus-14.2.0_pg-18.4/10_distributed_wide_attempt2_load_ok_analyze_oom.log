@@ -1,0 +1,32 @@
+Tue Dec  8 14:01:52 GMT 2026
+Timing is on.
+ citus.shard_count 
+-------------------
+ 32
+(1 row)
+
+Time: 0.923 ms
+DO
+Time: 22.319 ms
+ create_distributed_table 
+--------------------------
+ 
+(1 row)
+
+Time: 214.454 ms
+ create_distributed_table 
+--------------------------
+ 
+(1 row)
+
+Time: 179.236 ms
+ALTER TABLE
+Time: 38.273 ms
+DO
+Time: 477264.933 ms (07:57.265)
+VACUUM
+Time: 83187.761 ms (01:23.188)
+psql:<stdin>:82: ERROR:  connection to the remote node postgres@citus_w2:5432 failed with the following error: connection not open
+Time: 21598.571 ms (00:21.599)
+exit=3
+Tue Dec  8 14:11:35 GMT 2026

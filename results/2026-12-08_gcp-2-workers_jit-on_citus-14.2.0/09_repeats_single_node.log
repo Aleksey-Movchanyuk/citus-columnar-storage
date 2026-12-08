@@ -1,0 +1,12 @@
+row_wide aggregate: Time: 1777.705 ms (00:01.778)
+row_wide filter: Time: 1087.085 ms (00:01.087)
+row_wide aggregate: Time: 1704.760 ms (00:01.705)
+row_wide filter: Time: 987.314 ms
+row_wide aggregate: Time: 1661.294 ms (00:01.661)
+row_wide filter: Time: 1031.313 ms (00:01.031)
+columnar_wide aggregate: Time: 773.757 ms
+columnar_wide filter: Time: 414.468 ms
+columnar_wide aggregate: Time: 742.132 ms
+columnar_wide filter: Time: 406.608 ms
+columnar_wide aggregate: Time: 744.075 ms
+columnar_wide filter: Time: 400.913 ms

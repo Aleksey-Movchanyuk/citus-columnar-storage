@@ -1,0 +1,4 @@
+row_wide / 15 clients: 14.13 s, 15 of 15 succeeded
+columnar_wide / 15 clients: 3.03 s, 15 of 15 succeeded
+row_wide / 15 clients: 14.10 s, 15 of 15 succeeded
+columnar_wide / 15 clients: 3.10 s, 15 of 15 succeeded

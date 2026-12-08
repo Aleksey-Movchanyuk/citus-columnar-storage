@@ -9,6 +9,11 @@
 -- row_wide_partitioned; it was dropped from the article on 2026-12-07.
 -- That version is in archive/09_wide_table_with_partitioned.sql.)
 --
+-- The article uses the GCP run of this script (n2-standard-8, 32GB RAM, the
+-- table fits in memory, jit = off): heap / columnar aggregate 1.21 / 0.77s,
+-- filter 0.98 / 0.39s, 15 clients 14.1 / 3.1s. See 11_gcp_run.sh and the
+-- header of 10_distributed_wide.sql.
+--
 -- Observed results (Citus 14.2.0 / PostgreSQL 18.4, citusdata/citus:14.2.0, 2026-12-07, Docker, 2GB container,
 -- this exact script; raw logs in results/2026-12-07_col-rename_citus-14.2.0_pg-18.4/):
 --   size: row_wide 5210MB / columnar_wide 4126MB

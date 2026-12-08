@@ -1,0 +1,3 @@
+=== 15 concurrent clients against row_wide_dist, unfiltered aggregation ===
+row_wide_dist / 15 clients total wall time: 48.028014000 seconds
+Per-client output in /tmp/concurrent_row_wide_dist_*.out

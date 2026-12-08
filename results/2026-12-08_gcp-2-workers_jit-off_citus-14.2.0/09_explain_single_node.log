@@ -1,0 +1,52 @@
+WARNING: 
+
+To increase the performance of the tunnel, consider installing NumPy. For instructions,
+please see https://cloud.google.com/iap/docs/using-tcp-forwarding#increasing_the_tcp_upload_bandwidth
+
+EXPLAIN (ANALYZE, BUFFERS) SELECT col_281, col_282, count(*), avg(col_001), avg(col_002) FROM row_wide GROUP BY col_281, col_282;
+                                                                       QUERY PLAN                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate  (cost=686420.95..686429.07 rows=25 width=28) (actual time=1312.415..1316.387 rows=25.00 loops=1)
+   Group Key: col_281, col_282
+   Buffers: shared hit=10595 read=656091
+   ->  Gather Merge  (cost=686420.95..686427.94 rows=60 width=76) (actual time=1312.402..1316.338 rows=75.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=10595 read=656091
+         ->  Sort  (cost=685420.93..685420.99 rows=25 width=76) (actual time=1308.473..1308.476 rows=25.00 loops=3)
+               Sort Key: col_281, col_282
+               Sort Method: quicksort  Memory: 28kB
+               Buffers: shared hit=10595 read=656091
+               Worker 0:  Sort Method: quicksort  Memory: 28kB
+               Worker 1:  Sort Method: quicksort  Memory: 28kB
+               ->  Partial HashAggregate  (cost=685420.10..685420.35 rows=25 width=76) (actual time=1308.398..1308.404 rows=25.00 loops=3)
+                     Group Key: col_281, col_282
+                     Batches: 1  Memory Usage: 32kB
+                     Buffers: shared hit=10579 read=656091
+                     Worker 0:  Batches: 1  Memory Usage: 32kB
+                     Worker 1:  Batches: 1  Memory Usage: 32kB
+                     ->  Parallel Seq Scan on row_wide  (cost=0.00..675003.38 rows=833338 width=20) (actual time=0.118..365.519 rows=666670.00 loops=3)
+                           Buffers: shared hit=10579 read=656091
+ Planning:
+   Buffers: shared hit=102 read=4
+ Planning Time: 1.395 ms
+ Execution Time: 1316.594 ms
+(25 rows)
+
+EXPLAIN (ANALYZE, BUFFERS) SELECT col_281, col_282, count(*), avg(col_001), avg(col_002) FROM columnar_wide GROUP BY col_281, col_282;
+                                                                     QUERY PLAN                                                                     
+----------------------------------------------------------------------------------------------------------------------------------------------------
+ HashAggregate  (cost=32021.29..32021.67 rows=25 width=28) (actual time=895.411..895.417 rows=25.00 loops=1)
+   Group Key: col_281, col_282
+   Batches: 1  Memory Usage: 32kB
+   Buffers: shared hit=7072
+   ->  Custom Scan (ColumnarScan) on columnar_wide  (cost=0.00..7021.17 rows=2000010 width=20) (actual time=5.303..404.755 rows=2000010.00 loops=1)
+         Columnar Projected Columns: col_001, col_002, col_281, col_282
+         Buffers: shared hit=7072
+ Planning:
+   Buffers: shared hit=986
+ Planning Time: 2.392 ms
+ Execution Time: 895.464 ms
+(11 rows)
+
+off

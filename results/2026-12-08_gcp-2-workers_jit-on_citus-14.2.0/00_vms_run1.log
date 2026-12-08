@@ -1,0 +1,9 @@
+citus-coord: 4 vCPU, 15GB RAM
+/dev/root       2.0G  1.3G  649M  68% /
+/dev/sda1        95G  607M   94G   1% /var
+citus-w1: 8 vCPU, 31GB RAM
+/dev/root       2.0G  1.3G  649M  68% /
+/dev/sda1        95G  607M   94G   1% /var
+citus-w2: 8 vCPU, 31GB RAM
+/dev/root       2.0G  1.3G  649M  68% /
+/dev/sda1        95G  607M   94G   1% /var

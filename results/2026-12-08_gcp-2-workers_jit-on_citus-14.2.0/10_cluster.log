@@ -1,0 +1,37 @@
+WARNING: 
+
+To increase the performance of the tunnel, consider installing NumPy. For instructions,
+please see https://cloud.google.com/iap/docs/using-tcp-forwarding#increasing_the_tcp_upload_bandwidth
+
+SELECT citus_set_coordinator_host('citus-coord', 5432);
+ citus_set_coordinator_host 
+----------------------------
+ 
+(1 row)
+
+SELECT citus_add_node('citus-w1', 5432);
+ citus_add_node 
+----------------
+              2
+(1 row)
+
+SELECT citus_add_node('citus-w2', 5432);
+ citus_add_node 
+----------------
+              3
+(1 row)
+
+SELECT nodename, nodeport, noderole, shouldhaveshards FROM pg_dist_node ORDER BY nodeid;
+  nodename   | nodeport | noderole | shouldhaveshards 
+-------------+----------+----------+------------------
+ citus-coord |     5432 | primary  | f
+ citus-w1    |     5432 | primary  | t
+ citus-w2    |     5432 | primary  | t
+(3 rows)
+
+SELECT 'PostgreSQL ' || current_setting('server_version') || ', ' || citus_version();
+                                                             ?column?                                                             
+----------------------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1), Citus 14.2.0 on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
